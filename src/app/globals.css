@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ── ClipCut-derived palette: warm noir + ember ───────────────── */
+@theme {
+  --color-ink: #090401;
+  --color-surface: #100b08;
+  --color-bark: #4e3a30;
+  --color-ember: #e8501a;
+  --color-flame: #ff2626;
+  --color-cream: #f8f5f2;
+
+  --radius-card: 20px;
+  --radius-pill: 48px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --edge: clamp(1.25rem, 5vw, 5rem);
+}
+
+@layer base {
+  * {
+    border-color: color-mix(in srgb, var(--color-cream) 10%, transparent);
+  }
+
+  html {
+    background-color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--color-ember);
+    color: var(--color-cream);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-wrap: balance;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Page gutter used by every section */
+  .edge {
+    padding-inline: var(--edge);
+  }
+
+  /* Small uppercase eyebrow label, Create-Studio style "// 01" markers */
+  .eyebrow {
+    font-size: 0.6875rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-cream) 45%, transparent);
+  }
+
+  /* Fluid display sizes */
+  .d1 { font-size: clamp(2.75rem, 11vw, 11rem); }
+  .d2 { font-size: clamp(2.25rem, 6.5vw, 6rem); }
+  .d3 { font-size: clamp(1.75rem, 3.6vw, 3.25rem); }
+
+  .hairline {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in srgb, var(--color-cream) 18%, transparent),
+      transparent
+    );
+  }
+}
+
+@layer utilities {
+  /* Film-grain overlay for the noir texture */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

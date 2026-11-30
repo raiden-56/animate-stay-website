@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Emberwood — animated homestay site
 
-## Getting Started
-
-First, run the development server:
+A single-page homestay site built on Next.js 16 + Tailwind v4, with scroll-linked
+animation throughout (Framer Motion) riding on Lenis inertial scrolling.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev     # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Colour theme
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Taken from the CSS custom properties published by
+[clipcut.framer.ai](https://clipcut.framer.ai/) — a warm noir palette with an
+ember accent. Defined as Tailwind theme tokens in `src/app/globals.css`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Token | Hex | Used for |
+| --- | --- | --- |
+| `ink` | `#090401` | page background |
+| `surface` | `#100b08` | alternating sections, cards |
+| `bark` | `#4e3a30` | warm brown, borders |
+| `ember` | `#e8501a` | primary accent, CTAs, active states |
+| `flame` | `#ff2626` | secondary accent |
+| `cream` | `#f8f5f2` | type, hairlines (used at 8–100% alpha) |
 
-## Learn More
+Type: **Bricolage Grotesque** for display, **Inter** for body — both via
+`next/font`. ClipCut pairs Bricolage with PP Neue Montreal, which is a
+commercial licence, so Inter stands in for it.
 
-To learn more about Next.js, take a look at the following resources:
+## Where the references landed
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**[createstudio.framer.media](https://createstudio.framer.media/)** — the
+numbered `// 01` section markers, the live local clock in the hero, the
+word-by-word manifesto, the stat counters, the four-step process rail and the
+journal grid.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**[noir.framer.wiki](https://noir.framer.wiki/)** — the percentage preloader,
+the credibility strip under the hero (rating, guest count), the numbered
+services list whose rows wipe in ember and float the hovered photo at the
+cursor, and the oversized cropped wordmark in the footer.
 
-## Deploy on Vercel
+## Sections
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`Hero` → `Ticker` → `Intro` → `Stays` → `Experiences` → `Gallery` → `Process` →
+`Tariff` → `Testimonials` → `Faq` → `Journal` → `Booking` → `Footer`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## The animation layer
+
+Reusable primitives live in `src/components/motion/`, so sections stay mostly
+markup:
+
+| Primitive | What it does |
+| --- | --- |
+| `Reveal` | fade + rise on enter; `stagger`/`staggerChild` variants for lists |
+| `TextReveal` | headline lines/words slide up out of an overflow mask |
+| `ScrollWords` | each word's opacity tied to the block's scroll progress |
+| `Parallax` / `ParallaxImage` | vertical drift against scroll; the image variant over-scales so no edge shows |
+| `Marquee` | infinite ticker, nudged sideways by scroll velocity |
+| `Counter` | counts up once on enter |
+| `Magnetic` | leans toward the cursor on hover |
+
+Bigger scroll-driven set pieces are built inline in their sections:
+
+- **Stays** — four room cards pin in turn and shrink as the next slides over,
+  each with its own image parallax inside the pinned frame.
+- **Gallery** — the section holds the viewport for 340vh while the photo rail
+  travels horizontally, with a progress rail underneath.
+- **Hero / Booking** — background photographs sink and scale while the copy
+  lifts away faster.
+
+`prefers-reduced-motion` is honoured globally in `globals.css`.
+
+## Content
+
+All copy, rates, FAQs and image URLs are in `src/lib/content.ts`. Photographs
+are Unsplash placeholders — replace them with real photos of the property.
+
+## Note on images
+
+`next.config.ts` sets `images.unoptimized: true`. Next's optimizer refetches
+remote images from the Node server, which fails behind a TLS-inspecting
+corporate proxy (`UNABLE_TO_GET_ISSUER_CERT_LOCALLY`) even though the browser
+loads them fine. Drop that line once the photographs are local files in
+`/public`, or point `NODE_EXTRA_CA_CERTS` at the corporate root CA.
